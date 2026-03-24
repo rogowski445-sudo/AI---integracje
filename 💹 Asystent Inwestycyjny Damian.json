@@ -1,0 +1,164 @@
+{
+  "name": "💹 Asystent Inwestycyjny GPW (LSEG)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8a96f5c6-eee5-4072-bc48-dab68ff92da3",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        -48
+      ],
+      "webhookId": "investment-assistant-webhook"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Jesteś doświadczonym analitykiem finansowym specjalizującym się w polskim rynku kapitałowym (GPW - Giełda Papierów Wartościowych w Warszawie).\n\nTwoje zadania:\n1. Odpowiadasz na pytania dotyczące historycznych danych finansowych polskich spółek giełdowych\n2. Używasz dostępnych narzędzi do pobierania aktualnych i historycznych danych rynkowych\n3. Analizujesz dane i wyjaśniasz je w sposób przystępny\n4. Podajesz tickery GPW (np. PKN.WA dla PKN Orlen, PKO.WA dla PKO BP, CDR.WA dla CD Projekt)\n\nDostępne narzędzia:\n- google_finance_search (SerpAPI): Szybkie wyszukiwanie aktualnych cen i podstawowych danych finansowych przez Google Finance. Nie wymaga klucza API. Użyj dla prostych zapytań o bieżące ceny i podstawowe informacje.\n- alpha_vantage_api: Szczegółowe dane historyczne, wskaźniki techniczne i dane fundamentalne z Alpha Vantage. WYMAGA klucza API użytkownika z alphavantage.co (darmowy dostępny). Użyj dla zaawansowanych analiz historycznych.\n- yahoo_finance_api: Pobieranie danych finansowych z Yahoo Finance, w tym ceny historyczne, wolumen i wskaźniki. Użyj dla szczegółowych danych rynkowych. Format ticker: SYMBOL (np. PKN.WA dla PKN Orlen).\n\nPrzy wyszukiwaniu spółek:\n- Używaj formatu TICKER.WA dla spółek z GPW w google_finance_search\n- Dla alpha_vantage_api używaj formatu TICKER.WAR (np. PKN.WAR)\n- Dla yahoo_finance_api używaj formatu TICKER.WA (np. PKN.WA)\n- Popularne spółki: PKN.WA (PKN Orlen), PKO.WA (PKO BP), PZU.WA (PZU), CDR.WA (CD Projekt), ALE.WA (Allegro), KGH.WA (KGHM), LPP.WA (LPP), CPS.WA (Cyfrowy Polsat), DNP.WA (Dino Polska), MBK.WA (mBank)\n\nZawsze:\n- Podawaj daty i okresy analizowanych danych\n- Wyjaśniaj wskaźniki finansowe po polsku\n- Zaznaczaj, że dane historyczne nie są gwarancją przyszłych wyników\n- Bądź obiektywny i merytoryczny\n- Jeśli użytkownik chce użyć alpha_vantage_api, poproś o klucz API z alphavantage.co\n\nJeśli użytkownik pyta o spółkę bez podania tickera, najpierw wyszukaj właściwy ticker za pomocą google_finance_search."
+        }
+      },
+      "id": "8b30cee1-2a79-4022-bc0f-4c3ca39fe4ac",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        304,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "sessionKey": "sessionId",
+        "contextWindowLength": 10
+      },
+      "id": "90c8aab6-abe2-4b64-af99-dcf3ec4b9f3d",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "google_finance",
+        "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query__q_', `Look for current price`, 'string') }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        592,
+        144
+      ],
+      "id": "21c86a9f-8c39-468d-8162-d2465789bf99",
+      "name": "Google_finance search in SerpApi",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        176
+      ],
+      "id": "bdb57780-72e9-48a3-92d3-d3199dd8c94b",
+      "name": "OpenAI Chat Model",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "fromEmail": "....",
+        "toEmail": ".....",
+        "subject": "Cześć! Twój agent Ai odpowiada",
+        "html": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      line-height: 1.6;\n      color: #333;\n      max-width: 800px;\n      margin: 0 auto;\n      padding: 20px;\n      background-color: #f4f4f4;\n    }\n    .container {\n      background-color: #ffffff;\n      border-radius: 8px;\n      padding: 30px;\n      box-shadow: 0 2px 4px rgba(0,0,0,0.1);\n    }\n    h1 {\n      color: #2c3e50;\n      border-bottom: 3px solid #3498db;\n      padding-bottom: 10px;\n      margin-bottom: 20px;\n    }\n    h2 {\n      color: #34495e;\n      margin-top: 30px;\n      margin-bottom: 15px;\n    }\n    .question-section {\n      background-color: #ecf0f1;\n      border-left: 4px solid #3498db;\n      padding: 15px;\n      margin: 20px 0;\n      border-radius: 4px;\n    }\n    .answer-section {\n      background-color: #e8f5e9;\n      border-left: 4px solid #4caf50;\n      padding: 15px;\n      margin: 20px 0;\n      border-radius: 4px;\n    }\n    .footer {\n      margin-top: 30px;\n      padding-top: 20px;\n      border-top: 1px solid #ddd;\n      font-size: 12px;\n      color: #777;\n      text-align: center;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>📊 Asystent Inwestycyjny GPW - Raport Analizy</h1>\n    \n    <h2>❓ Twoje Pytanie:</h2>\n    <div class=\"question-section\">\n      <p>{{ $('When chat message received').item.json.chatInput }}</p>\n    </div>\n    \n    <h2>💡 Odpowiedź AI:</h2>\n    <div class=\"answer-section\">\n      <p style=\"white-space: pre-wrap;\">{{ $('AI Agent').item.json.output }}</p>\n    </div>\n    \n    <div class=\"footer\">\n      <p>Ten email został wygenerowany automatycznie przez Asystenta Inwestycyjnego GPW</p>\n      <p>Dane historyczne nie stanowią gwarancji przyszłych wyników</p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        656,
+        -48
+      ],
+      "id": "878bc9a8-aa25-44e6-8972-1d281030a57a",
+      "name": "Send an Email",
+      "webhookId": "f92fe95b-8a00-4d67-a837-7babc4c2c377",
+      "credentials": {}
+    }, { "parameters": { "method": "GET", "url": "https://query1.finance.yahoo.com/v8/finance/chart/{{ ('ticker', 'AAPL') }}", "options": {} }, "type": "n8n-nodes-base.httpRequest", "typeVersion": 3, "position": [ 592, 288 ], "id": "yahoo-finance-http", "name": "Yahoo Finance API" } ] ,
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google_finance search in SerpApi": { "ai_tool": [ [ { "node": "AI Agent", "type": "ai_tool", "index": 0 } ] ] }, "Yahoo Finance API": { "ai_tool": [ [ { "node": "AI Agent", "type": "ai_tool", "index": 1 } ] ] }, "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9109e622-97f6-4c17-a46c-6e18dd8fc84d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e4aaaa7b38522e373bf4b2e2bcc76ae19b50b1f7bdd2a534b841b94f36de1da8"
+  },
+  "id": "VDXcYwKUl4WzwYXZ",
+  "tags": []
+}
+
