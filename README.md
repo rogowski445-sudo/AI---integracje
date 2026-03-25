@@ -16,7 +16,6 @@ portfolio-automatyzacje/
 ├── pobieranie-danych/
 │   └── Asystent Inwestycyjny.json
 ├── screenshots/
-│   └── ...
 └── README.md
 ```
 
